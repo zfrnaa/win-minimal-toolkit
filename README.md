@@ -112,11 +112,15 @@ Unhides specifically your 34 essential power settings in Windows Control Panel (
 ## 🛠️ Usage
 
 ### 1. Interactive Terminal UI (Recommended)
-Launch the Cyber Obsidian interactive terminal menu with live keyboard navigation, checkboxes, descriptions, and one-click revert:
+You can launch the Cyber Obsidian interactive terminal menu in two easy ways:
 
+#### Option A: Double-Click (1-Click Run)
+Simply double-click `winminimal.bat`. It will automatically request Administrator privileges and launch the interactive control panel.
+
+#### Option B: Via PowerShell (Admin)
 ```powershell
 Set-ExecutionPolicy Bypass -Scope Process -Force
-.\Start-MinimalTUI.ps1
+.\winminimal.ps1
 ```
 
 * **Keyboard Controls:**
