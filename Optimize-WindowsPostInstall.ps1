@@ -181,15 +181,21 @@ Write-Host "[3/9] Configuring Windows Game Mode & Low-Latency DirectFlip..." -Fo
 # Windows Game Mode = ON
 Set-RegistryValueSafe -Path "HKCU:\Software\Microsoft\GameBar" -Name "AutoGameModeEnabled" -Value 0x1 -PropertyType DWord
 
-# Disable GameDVR background recording overhead
+# Disable GameDVR background recording overhead and capture hooks
 $gameConfigPath = "HKCU:\System\GameConfigStore"
 Set-RegistryValueSafe -Path $gameConfigPath -Name "GameDVR_Enabled" -Value 0x0 -PropertyType DWord
 Set-RegistryValueSafe -Path $gameConfigPath -Name "GameDVR_FSEBehaviorMode" -Value 0x2 -PropertyType DWord
 Set-RegistryValueSafe -Path $gameConfigPath -Name "GameDVR_HonorUserFSEBehaviorMode" -Value 0x1 -PropertyType DWord
 Set-RegistryValueSafe -Path $gameConfigPath -Name "GameDVR_FSEBehavior" -Value 0x2 -PropertyType DWord
 
+# Disable AppCapture background polling hooks
+Set-RegistryValueSafe -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR" -Name "AppCaptureEnabled" -Value 0x0 -PropertyType DWord
+
 $allowGameDvr = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR"
 Set-RegistryValueSafe -Path $allowGameDvr -Name "AllowGameDVR" -Value 0x0 -PropertyType DWord
+
+# Disable Power Throttling / EcoQoS (Prevents Windows from down-clocking secondary game threads)
+Set-RegistryValueSafe -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling" -Name "PowerThrottlingOff" -Value 0x1 -PropertyType DWord
 
 # Multimedia Class Scheduler Service (MMCSS) & Low Latency DirectFlip
 $systemProfile = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile"
@@ -393,13 +399,18 @@ Set-RegistryValueSafe -Path $dataCollKey -Name "LimitDiagnosticLogCollection" -V
 Set-RegistryValueSafe -Path $dataCollKey -Name "LimitDumpCollection" -Value 0x1 -PropertyType DWord
 Set-RegistryValueSafe -Path $dataCollKey -Name "AllowDeviceNameInTelemetry" -Value 0x0 -PropertyType DWord
 
-# 10. UI Snappiness (0ms menu delay)
+# 10. UI Snappiness (0ms menu delay, no minimize animations, no taskbar lag)
 Set-RegistryValueSafe -Path "HKCU:\Control Panel\Desktop" -Name "MenuShowDelay" -Value "0" -PropertyType String
 Set-RegistryValueSafe -Path "HKCU:\Control Panel\Desktop" -Name "AutoEndTasks" -Value "1" -PropertyType String
 Set-RegistryValueSafe -Path "HKCU:\Control Panel\Desktop" -Name "WaitToKillAppTimeout" -Value "2000" -PropertyType String
 Set-RegistryValueSafe -Path "HKCU:\Control Panel\Desktop" -Name "HungAppTimeout" -Value "1000" -PropertyType String
+Set-RegistryValueSafe -Path "HKCU:\Control Panel\Desktop\WindowMetrics" -Name "MinAnimate" -Value "0" -PropertyType String
+Set-RegistryValueSafe -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAnimations" -Value 0x0 -PropertyType DWord
 
-# 11. Edge & Chrome Background Process Prevention
+# 11. Disable Windows Error Reporting (WER) crash pauses & Watson telemetry
+Set-RegistryValueSafe -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting" -Name "Disabled" -Value 0x1 -PropertyType DWord
+
+# 12. Edge & Chrome Background Process Prevention
 Set-RegistryValueSafe -Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Name "StartupBoostEnabled" -Value 0x0 -PropertyType DWord
 Set-RegistryValueSafe -Path "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Name "BackgroundModeEnabled" -Value 0x0 -PropertyType DWord
 Set-RegistryValueSafe -Path "HKLM:\SOFTWARE\Policies\Google\Chrome" -Name "BackgroundModeEnabled" -Value 0x0 -PropertyType DWord

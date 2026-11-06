@@ -24,6 +24,10 @@ Unhides specifically your 34 essential power settings in Windows Control Panel (
 
 ### 3. Gaming, Windows Game Mode & Low-Latency DirectFlip
 * **Windows Game Mode = ON** (`AutoGameModeEnabled = 0x1`).
+* **Global Power Throttling Disabled** (`PowerThrottlingOff = 0x1`): Stops Windows 11 EcoQoS from aggressively down-clocking secondary game threads, audio, or streaming processes.
+* **GameDVR & AppCapture Completely Unloaded:**
+  * `GameDVR_Enabled = 0x0`, `GameDVR_FSEBehaviorMode = 0x2`, `AllowGameDVR = 0x0`.
+  * `AppCaptureEnabled = 0x0`: Completely disables background hotkey polling for game recording.
 * **Multimedia Class Scheduler (`Tasks\Games`):**
   * `Affinity = 0x0` 
   * `Background Only = "False"` 
@@ -37,7 +41,6 @@ Unhides specifically your 34 essential power settings in Windows Control Panel (
   * `AlwaysUseDirectFlip = 0x1` (Bypasses DWM compositor overhead in windowed/borderless games)
   * `AllowTearing = 0x1` (Allows uncapped tearing frames for minimal latency)
   * `AlwaysOn = 0x1` & `NoLazyMode = 0x1`
-* Disables `GameDVR` background recording, FSE overlays, and screenshot capture hooks.
 * **HAGS (Hardware-Accelerated GPU Scheduling) is left untouched / disabled** per system preference.
 
 ### 4. Kernel DPC, Interrupts & Memory Management
@@ -82,7 +85,12 @@ Unhides specifically your 34 essential power settings in Windows Control Panel (
 * **Advertising ID & Suggestions Disabled:** Sets `AdvertisingInfo\Enabled = 0x0`, `TailoredExperiences = 0x0`, and disables lock screen tips/promos.
 * **Taskbar Clutter Cleaned:** Hides Task View button (`ShowTaskViewButton = 0x0`), Widgets (`AllowNewsAndInterests = 0x0`), and Chat/Teams (`TaskbarMn = 0x0`).
 * **File Explorer Power User Defaults:** `HideFileExt = 0x0` (Always show file extensions), `Hidden = 0x1` (Show hidden files).
-* Sets `MenuShowDelay = "0"` for instantaneous right-click and menu rendering.
+* **UI Snappiness & Animation Disabling:**
+  * `MenuShowDelay = "0"`: Instantaneous right-click and menu rendering.
+  * `MinAnimate = "0"`: Completely eliminates the window minimize and restore sliding lag.
+  * `TaskbarAnimations = 0x0`: Disables taskbar icon hover and open animations.
+* **Windows Error Reporting (WER) Crash Pauses Disabled:**
+  * `Windows Error Reporting\Disabled = 0x1`: Blocks Windows Watson crash telemetry upload pauses on game/app crashes.
 
 ### 9. Out-of-the-Box Bloatware App Removal (UWP)
 * Removes unused stock packages that are stripped from your current lean install:
