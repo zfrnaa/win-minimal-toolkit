@@ -139,3 +139,33 @@ If you only want to expose the 34 curated power settings in the Windows Power Op
 Set-ExecutionPolicy Bypass -Scope Process -Force
 .\Unhide-PowerSettings.ps1
 ```
+
+---
+
+## 🔄 Revert & Restore Engine
+
+Every time `Optimize-WindowsPostInstall.ps1` runs, it automatically snapshots the prior values of modified registry keys and services into `~/.win-minimal-toolkit/backups/state_backup_<timestamp>.json`.
+
+To safely revert tweaks and restore standard Windows 11 factory defaults:
+
+### Method 1: Using the `-Revert` Switch
+```powershell
+.\Optimize-WindowsPostInstall.ps1 -Revert
+```
+
+### Method 2: Running the Dedicated Restore Script
+```powershell
+.\Restore-WindowsDefaults.ps1
+```
+
+* To restore from a specific snapshot file:
+```powershell
+.\Restore-WindowsDefaults.ps1 -BackupFile "C:\Users\<user>\.win-minimal-toolkit\backups\state_backup_20261106_150000.json"
+```
+
+What the Restore Engine does:
+1. Re-enables all trimmed Windows services to their standard Windows 11 factory start types (Automatic / Manual).
+2. Restores standard Windows animation delays (`MenuShowDelay = 400`), mouse acceleration curves, and memory management.
+3. Re-enables Windows Memory Compression (`Enable-MMAgent -MemoryCompression`).
+4. Restores standard TCP/IP autotuning and congestion providers (`netsh int tcp set global autotuninglevel=normal`).
+5. Restores background Edge/Chrome policies to Windows defaults.

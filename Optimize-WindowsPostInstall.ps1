@@ -33,8 +33,21 @@ param(
     [switch]$SkipReboot,
     [switch]$ForceDisableVBS,
     [ValidateSet("Desktop", "Laptop", "Auto")]
-    [string]$DeviceType = "Auto"
+    [string]$DeviceType = "Auto",
+    [switch]$Revert
 )
+
+# Route to Revert engine if -Revert switch is called
+if ($Revert) {
+    $revertScript = Join-Path $PSScriptRoot "Restore-WindowsDefaults.ps1"
+    if (Test-Path $revertScript) {
+        & $revertScript -SkipReboot:$SkipReboot
+        return
+    } else {
+        Write-Error "Restore-WindowsDefaults.ps1 not found in $PSScriptRoot!"
+        exit 1
+    }
+}
 
 # Ensure script is running with Administrator privileges
 $currentPrincipal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -48,7 +61,17 @@ Write-Host "   Windows Minimal & High-Performance Post-Install Setup   " -Foregr
 Write-Host "===========================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Helper function to safely set or update registry values without blind overwrites
+# State Snapshot Collector for clean rollbacks
+$backupDir = "$env:USERPROFILE\.win-minimal-toolkit\backups"
+if (-not (Test-Path $backupDir)) {
+    New-Item -Path $backupDir -ItemType Directory -Force | Out-Null
+}
+$backupTimestamp = (Get-Date).ToString("yyyyMMdd_HHmmss")
+$backupFilePath = Join-Path $backupDir "state_backup_$backupTimestamp.json"
+$global:recordedRegistryEntries = [System.Collections.Generic.List[PSCustomObject]]::new()
+$global:recordedServices = @{}
+
+# Helper function to safely snapshot and set registry values
 function Set-RegistryValueSafe {
     param(
         [Parameter(Mandatory=$true)][string]$Path,
@@ -56,6 +79,31 @@ function Set-RegistryValueSafe {
         [Parameter(Mandatory=$true)]$Value,
         [Parameter(Mandatory=$true)][Microsoft.Win32.RegistryValueKind]$PropertyType
     )
+    
+    # Snapshot existing value before modifying
+    $origVal = $null
+    $origExists = $false
+    $origKind = "DWord"
+    if (Test-Path $Path) {
+        $prop = Get-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
+        if ($prop -and ($null -ne $prop.$Name)) {
+            $origExists = $true
+            $origVal = $prop.$Name
+            try {
+                $k = (Get-Item -Path $Path).GetValueKind($Name)
+                $origKind = $k.ToString()
+            } catch {}
+        }
+    }
+    
+    $global:recordedRegistryEntries.Add([PSCustomObject]@{
+        Path           = $Path
+        Name           = $Name
+        OriginalExists = $origExists
+        OriginalValue  = $origVal
+        OriginalKind   = $origKind
+    })
+
     if (-not (Test-Path $Path)) {
         New-Item -Path $Path -Force | Out-Null
     }
@@ -506,7 +554,10 @@ $windowsServicesToDisable = @(
 
 $disabledCount = 0
 foreach ($svc in $windowsServicesToDisable) {
-    if (Get-Service -Name $svc -ErrorAction SilentlyContinue) {
+    $existingSvc = Get-Service -Name $svc -ErrorAction SilentlyContinue
+    if ($existingSvc) {
+        # Snapshot original service startup type
+        $global:recordedServices[$svc] = $existingSvc.StartType.ToString()
         Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue
         Set-Service -Name $svc -StartupType Disabled -ErrorAction SilentlyContinue
         $disabledCount++
@@ -517,6 +568,20 @@ foreach ($svc in $windowsServicesToDisable) {
 Set-RegistryValueSafe -Path "HKLM:\SYSTEM\CurrentControlSet\Services\lfsvc" -Name "Start" -Value 0x4 -PropertyType DWord
 
 Write-Host "  -> Trimmed $disabledCount built-in Windows services to Disabled." -ForegroundColor Gray
+
+# Write State Snapshot JSON for clean one-click reversion
+try {
+    $snapshotObj = [PSCustomObject]@{
+        Timestamp       = $backupTimestamp
+        DeviceType      = $targetDeviceType
+        RegistryEntries = $global:recordedRegistryEntries
+        Services        = $global:recordedServices
+    }
+    $snapshotObj | ConvertTo-Json -Depth 5 | Out-File -FilePath $backupFilePath -Encoding utf8
+    Write-Host "  -> Snapshot saved for instant revert: $backupFilePath" -ForegroundColor Cyan
+} catch {
+    Write-Warning "Could not save state snapshot: $($_.Exception.Message)"
+}
 
 Write-Host ""
 Write-Host "===========================================================" -ForegroundColor Green
