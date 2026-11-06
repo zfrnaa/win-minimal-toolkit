@@ -96,10 +96,16 @@ Unhides specifically your 34 essential power settings in Windows Control Panel (
 * Removes unused stock packages that are stripped from your current lean install:
   * `BingNews`, `BingWeather`, `GamingApp`, `GetHelp`, `Getstarted`, `OfficeHub`, `SolitaireCollection`, `People`, `Todos`, `FeedbackHub`, `WindowsMaps`, `YourPhone`, `ZuneMusic`, `ZuneVideo`, `Clipchamp`.
 
-### 10. Pure Windows Internal Service Trimming (47 Exact Services)
+### 10. Pure Windows Internal Service Trimming (50 Exact Services)
 * Contains **zero third-party software services** — only pure Windows internal services.
-* Sets all 47 Windows daemons that cause process bloat to `Disabled` (e.g., `DiagTrack`, `SysMain`, `WSearch`, `WerSvc`, `PcaSvc`, `DPS`, `TrkWks`, `WalletService`, `CscService`, `TermService`).
-* Sets `lfsvc` (Geolocation) to `Manual`.
+* Sets all 50 Windows daemons that cause process bloat to `Disabled`, including:
+  * Diagnostics & Telemetry: `DiagTrack`, `DPS`, `diagsvc`, `WdiServiceHost`, `WerSvc`, `whesvc`, `wuqisvc` (Usage and Quality Insights)
+  * Location & Sensors: `lfsvc` (Geolocation Service), `FrameServer`, `FrameServerMonitor`
+  * Fonts & Display: `FontCache`, `FontCache3.0.0.0` (WPF Font Cache), `DispBrokerDesktopSvc`
+  * Indexing & File Tracking: `WSearch`, `SysMain`, `TrkWks`, `CscService` (Offline Files)
+  * Unused Enterprise/Domain/Remote: `TermService`, `SessionEnv`, `WinRM`, `RemoteRegistry`, `AppVClient`, `UevAgentService`, `PeerDistSvc` (BranchCache)
+  * Network/Crypto/Cards: `lmhosts` (NetBIOS), `IKEEXT`, `PolicyAgent`, `SCardSvr`, `SCPolicySvc`, `CertPropSvc`, `ssh-agent`, `hns`
+  * Consumer/Store: `WalletService`, `WpcMonSvc`, `WebClient`, `tzautoupdate`, `shpamsvc`
 
 ---
 

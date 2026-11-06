@@ -465,10 +465,12 @@ $windowsServicesToDisable = @(
     "DispBrokerDesktopSvc",    # Display Policy Service
     "DPS",                     # Diagnostic Policy Service
     "FontCache",               # Windows Font Cache Service
+    "FontCache3.0.0.0",        # Windows Presentation Foundation Font Cache 3.0.0.0
     "FrameServer",             # Windows Camera Frame Server
     "FrameServerMonitor",      # Windows Camera Frame Server Monitor
     "hns",                     # Host Network Service
     "IKEEXT",                  # IKE and AuthIP IPsec Keying Modules
+    "lfsvc",                   # Geolocation Service
     "lmhosts",                 # TCP/IP NetBIOS Helper
     "mpssvc",                  # Windows Defender Firewall (if using custom firewall or disabled)
     "MsKeyboardFilter",        # Microsoft Keyboard Filter
@@ -498,7 +500,8 @@ $windowsServicesToDisable = @(
     "whesvc",                  # Windows Health and Optimized Experiences
     "WinRM",                   # Windows Remote Management (WS-Management)
     "WpcMonSvc",               # Parental Controls
-    "WSearch"                  # Windows Search Indexer
+    "WSearch",                 # Windows Search Indexer
+    "wuqisvc"                  # Microsoft Usage and Quality Insights Service
 )
 
 $disabledCount = 0
@@ -510,11 +513,8 @@ foreach ($svc in $windowsServicesToDisable) {
     }
 }
 
-# Windows Geolocation service set to Manual
-if (Get-Service -Name "lfsvc" -ErrorAction SilentlyContinue) {
-    Stop-Service -Name "lfsvc" -Force -ErrorAction SilentlyContinue
-    Set-Service -Name "lfsvc" -StartupType Manual -ErrorAction SilentlyContinue
-}
+# Geolocation service set to Disabled
+Set-RegistryValueSafe -Path "HKLM:\SYSTEM\CurrentControlSet\Services\lfsvc" -Name "Start" -Value 0x4 -PropertyType DWord
 
 Write-Host "  -> Trimmed $disabledCount built-in Windows services to Disabled." -ForegroundColor Gray
 
