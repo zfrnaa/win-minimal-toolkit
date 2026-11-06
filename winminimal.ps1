@@ -13,10 +13,12 @@
 [CmdletBinding()]
 param()
 
+# Auto-elevate to Administrator if not running elevated
 $currentPrincipal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Error "ERROR: This script must be executed as Administrator! Please re-open PowerShell as Administrator."
-    exit 1
+    Write-Host "Requesting Administrator privileges..." -ForegroundColor Yellow
+    Start-Process powershell.exe -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"" -Verb RunAs
+    exit 0
 }
 
 # Ensure clean UTF-8 console output
