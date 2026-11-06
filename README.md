@@ -111,9 +111,26 @@ Unhides specifically your 34 essential power settings in Windows Control Panel (
 
 ## 🛠️ Usage
 
-### Quick Run (Interactive Prompt)
-1. Open **PowerShell** as **Administrator**.
-2. Run:
+### 1. Interactive Terminal UI (Recommended)
+Launch the Cyber Obsidian interactive terminal menu with live keyboard navigation, checkboxes, descriptions, and one-click revert:
+
+```powershell
+Set-ExecutionPolicy Bypass -Scope Process -Force
+.\Start-MinimalTUI.ps1
+```
+
+* **Keyboard Controls:**
+  * `UP / DOWN`: Navigate through items and the Revert button.
+  * `SPACE`: Toggle checkbox `[X]` on/off.
+  * `A`: Toggle all recommended optimizations.
+  * `ENTER`: Execute selected items.
+  * `R`: Jump directly to the Factory Defaults Revert engine.
+  * `Q`: Exit without making changes.
+
+---
+
+### 2. Direct CLI Script
+If you prefer running directly in the console without the TUI:
 ```powershell
 Set-ExecutionPolicy Bypass -Scope Process -Force
 .\Optimize-WindowsPostInstall.ps1
