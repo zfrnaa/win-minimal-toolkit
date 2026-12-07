@@ -286,6 +286,23 @@ Set-RegistryValueSafe -Path $memMgmtPath -Name "LargeSystemCache" -Value 0x0 -Pr
 Set-RegistryValueSafe -Path $memMgmtPath -Name "SecondLevelDataCache" -Value 0x0 -PropertyType DWord
 Set-RegistryValueSafe -Path $memMgmtPath -Name "DisablePagingExecutive" -Value 0x1 -PropertyType DWord
 Set-RegistryValueSafe -Path $memMgmtPath -Name "IoPageLockLimit" -Value 0x8000000 -PropertyType DWord # 128 MB
+Set-RegistryValueSafe -Path $memMgmtPath -Name "ClearPageFileAtShutdown" -Value 0x0 -PropertyType DWord
+
+# GPU: Disable Multi-Plane Overlay (MPO) & Enable MSI Mode on active PCIe Display Adapters
+Set-RegistryValueSafe -Path "HKLM:\SOFTWARE\Microsoft\Windows\DWM" -Name "OverlayTestMode" -Value 0x5 -PropertyType DWord
+Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.PNPDeviceID -like "PCI\*") {
+        $msiPath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($_.PNPDeviceID)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
+        Set-RegistryValueSafe -Path $msiPath -Name "MSISupported" -Value 0x1 -PropertyType DWord
+    }
+}
+
+# CPU: Unpark all cores (100% min) & disable USB Selective Suspend on AC power
+try {
+    powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100 | Out-Null
+    powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0 | Out-Null
+    powercfg /setactive SCHEME_CURRENT | Out-Null
+} catch {}
 
 # Disable Windows Memory Compression (Frees CPU cycles on 16GB-32GB+ RAM)
 try {

@@ -230,12 +230,15 @@ Write-Host "  -> Restored $restoredSvcCount Windows services to standard factory
 Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\lfsvc" -Name "Start" -Value 3 -Type DWord -ErrorAction SilentlyContinue
 
 # -------------------------------------------------------------
-# 3. RESTORE MEMORY COMPRESSION
+# 3. RESTORE MEMORY COMPRESSION, GPU MPO & USB SUSPEND
 # -------------------------------------------------------------
-Write-Host "`n[3/5] Restoring Windows Memory Compression..." -ForegroundColor Green
+Write-Host "`n[3/5] Restoring Windows Memory Compression, GPU MPO & USB Suspend..." -ForegroundColor Green
 try {
     Enable-MMAgent -MemoryCompression -ErrorAction SilentlyContinue
-    Write-Host "  -> Memory Compression re-enabled (Windows default)." -ForegroundColor Cyan
+    Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\DWM" -Name "OverlayTestMode" -ErrorAction SilentlyContinue
+    powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1 | Out-Null
+    powercfg /setactive SCHEME_CURRENT | Out-Null
+    Write-Host "  -> Memory Compression, MPO, and USB Selective Suspend restored." -ForegroundColor Cyan
 } catch {
     Write-Warning "  -> Unable to toggle Enable-MMAgent: $($_.Exception.Message)"
 }

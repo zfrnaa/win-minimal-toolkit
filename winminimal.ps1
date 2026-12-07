@@ -53,9 +53,9 @@ $script:items = @(
     [PSCustomObject]@{
         Id          = "memory"
         Number      = "04"
-        Title       = "Memory & Quantum Tuning"
+        Title       = "CPU, GPU & RAM Latency Tuning"
         Checked     = $true
-        Description = "Sets LargeSystemCache=0, SecondLevelDataCache=0, DisablePagingExecutive=1 (locks kernel in RAM), IoPageLockLimit=0x8000000, disables Memory Compression, and sets Win32PrioritySeparation=0x26 (38) for responsive foreground threads."
+        Description = "Sets LargeSystemCache=0, DisablePagingExecutive=1, ClearPageFileAtShutdown=0, MemoryCompression=Off, Win32PrioritySeparation=0x26, GPU MSI Mode=1, MPO=Off, Core Parking=100%, and USB Selective Suspend=Off (AC)."
         Req         = $null
     },
     [PSCustomObject]@{
@@ -183,7 +183,36 @@ function Render-TUI {
     }
 
     Write-Host "------------------------------------------------------------------------------------------" -ForegroundColor DarkCyan
-    Write-Host " [ENTER] Execute Action   |   [R] Direct Revert   |   [Q] Quit Without Changes" -ForegroundColor Gray
+    Write-Host " [ENTER] Execute Action   |   [S] Recommended Software   |   [R] Revert   |   [Q] Quit" -ForegroundColor Gray
+}
+
+function Show-RecommendedSoftware {
+    Clear-Host
+    Write-Host "==========================================================================================" -ForegroundColor Cyan
+    Write-Host "                 CURATED MINIMAL SOFTWARE RECOMMENDATIONS (TESTED)                        " -ForegroundColor Yellow
+    Write-Host "==========================================================================================" -ForegroundColor Cyan
+    Write-Host " Replacing heavy Windows stock tools with lightweight, fast, zero-bloat alternatives:" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  [Search]        Everything / goz" -ForegroundColor Green
+    Write-Host "                  Instant NTFS MFT file search in milliseconds (replaces Windows Search)." -ForegroundColor Gray
+    Write-Host "  [Launcher]      Flow Launcher / Look" -ForegroundColor Green
+    Write-Host "                  Fast keyboard app & file launcher with zero background bloat." -ForegroundColor Gray
+    Write-Host "  [File Explorer] RustyFiles / Files" -ForegroundColor Green
+    Write-Host "                  Faster, cleaner tabbed file explorer alternatives." -ForegroundColor Gray
+    Write-Host "  [GPU Driver]    NVCleanstall" -ForegroundColor Green
+    Write-Host "                  Install clean NVIDIA drivers without GeForce Experience or telemetry." -ForegroundColor Gray
+    Write-Host "  [Startup]       Autoruns (Sysinternals)" -ForegroundColor Green
+    Write-Host "                  Inspect and disable hidden startup entries, tasks, and services." -ForegroundColor Gray
+    Write-Host "  [Browsers]      Helium (Lowest unbloated) | Floorp / LumaBrowser / Brave / Chrome" -ForegroundColor Green
+    Write-Host "                  Helium for minimal footprint; Floorp/Luma/Brave for DRM streaming." -ForegroundColor Gray
+    Write-Host "  [Image Viewer]  ImageGlass" -ForegroundColor Green
+    Write-Host "                  Lightweight, fast image viewer (light blue icon; replaces Photos app)." -ForegroundColor Gray
+    Write-Host "  [Video Player]  VLC / Daum PotPlayer" -ForegroundColor Green
+    Write-Host "                  Hardware-accelerated, zero-bloat media playback (replaces Media Player)." -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "==========================================================================================" -ForegroundColor DarkCyan
+    Write-Host " Press any key to return to the main menu..." -ForegroundColor Yellow
+    [Console]::ReadKey($true) | Out-Null
 }
 
 # Main Input Loop
@@ -220,6 +249,9 @@ while ($script:running) {
             for ($i = 0; $i -le 6; $i++) {
                 $script:items[$i].Checked = $anyUnchecked
             }
+        }
+        "S" {
+            Show-RecommendedSoftware
         }
         "R" {
             $script:action = "revert"
