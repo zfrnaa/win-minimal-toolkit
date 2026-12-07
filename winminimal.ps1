@@ -63,7 +63,7 @@ $script:items = @(
         Number      = "05"
         Title       = "Trim 50 Windows Services"
         Checked     = $true
-        Description = "Disables all 50 pure Windows internal background services that cause idle bloat (wuqisvc, lfsvc, FontCache, DiagTrack, DPS, WSearch, SysMain, WerSvc, telemetry collectors). Contains ZERO third-party dependencies."
+        Description = "Disables 50 pure Windows internal background services that cause idle bloat (wuqisvc, lfsvc, FontCache, DiagTrack, DPS, WSearch, SysMain, WerSvc, etc.). See 50-disabled-services.txt for the complete list."
         Req         = $null
     },
     [PSCustomObject]@{

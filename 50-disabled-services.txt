@@ -1,0 +1,57 @@
+================================================================================
+win-minimal-toolkit: 50 Built-in Windows Services Set to Disabled
+================================================================================
+Zero third-party software services are touched. All 50 entries below are pure
+Windows internal services. You can revert them anytime via Restore-WindowsDefaults.ps1
+or pressing [R] in winminimal.ps1.
+
+1.  AppMgmt                 - Application Management
+2.  AppVClient              - Microsoft App-V Client
+3.  AxInstSV                - ActiveX Installer (AxInstSV)
+4.  BDESVC                  - BitLocker Drive Encryption Service
+5.  CertPropSvc             - Certificate Propagation
+6.  CscService              - Offline Files
+7.  DevQueryBroker          - DevQuery Background Discovery Broker
+8.  diagsvc                 - Diagnostic Execution Service
+9.  DiagTrack               - Connected User Experiences and Telemetry
+10. DialogBlockingService   - DialogBlockingService
+11. DispBrokerDesktopSvc    - Display Policy Service
+12. DPS                     - Diagnostic Policy Service
+13. FontCache               - Windows Font Cache Service
+14. FontCache3.0.0.0        - Windows Presentation Foundation Font Cache 3.0.0.0
+15. FrameServer             - Windows Camera Frame Server
+16. FrameServerMonitor      - Windows Camera Frame Server Monitor
+17. hns                     - Host Network Service
+18. IKEEXT                  - IKE and AuthIP IPsec Keying Modules
+19. lfsvc                   - Geolocation Service
+20. lmhosts                 - TCP/IP NetBIOS Helper
+21. mpssvc                  - Windows Defender Firewall
+22. MsKeyboardFilter        - Microsoft Keyboard Filter
+23. PcaSvc                  - Program Compatibility Assistant Service
+24. PeerDistSvc             - BranchCache
+25. PolicyAgent             - IPsec Policy Agent
+26. RasMan                  - Remote Access Connection Manager
+27. RemoteRegistry          - Remote Registry
+28. SCardSvr                - Smart Card
+29. SCPolicySvc             - Smart Card Removal Policy
+30. SessionEnv              - Remote Desktop Configuration
+31. SharedAccess            - Internet Connection Sharing (ICS)
+32. shpamsvc                - Shared PC Account Manager
+33. smphost                 - Microsoft Storage Spaces SMP
+34. SNMPTrap                - SNMP Trap
+35. SSDPSRV                 - SSDP Discovery
+36. ssh-agent               - OpenSSH Authentication Agent
+37. SysMain                 - SysMain / Superfetch
+38. TermService             - Remote Desktop Services
+39. TrkWks                  - Distributed Link Tracking Client
+40. tzautoupdate            - Auto Time Zone Updater
+41. UevAgentService         - User Experience Virtualization Service
+42. WalletService           - WalletService
+43. WdiServiceHost          - Diagnostic Service Host
+44. WebClient               - WebClient
+45. WerSvc                  - Windows Error Reporting Service
+46. whesvc                  - Windows Health and Optimized Experiences
+47. WinRM                   - Windows Remote Management (WS-Management)
+48. WpcMonSvc               - Parental Controls
+49. WSearch                 - Windows Search Indexer
+50. wuqisvc                 - Microsoft Usage and Quality Insights Service
