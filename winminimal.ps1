@@ -187,32 +187,66 @@ function Render-TUI {
 }
 
 function Show-RecommendedSoftware {
-    Clear-Host
-    Write-Host "==========================================================================================" -ForegroundColor Cyan
-    Write-Host "                 CURATED MINIMAL SOFTWARE RECOMMENDATIONS (TESTED)                        " -ForegroundColor Yellow
-    Write-Host "==========================================================================================" -ForegroundColor Cyan
-    Write-Host " Replacing heavy Windows stock tools with lightweight, fast, zero-bloat alternatives:" -ForegroundColor DarkGray
-    Write-Host ""
-    Write-Host "  [Search]        Everything / goz" -ForegroundColor Green
-    Write-Host "                  Instant NTFS MFT file search in milliseconds (replaces Windows Search)." -ForegroundColor Gray
-    Write-Host "  [Launcher]      Flow Launcher / Look" -ForegroundColor Green
-    Write-Host "                  Fast keyboard app & file launcher with zero background bloat." -ForegroundColor Gray
-    Write-Host "  [File Explorer] RustyFiles / Files" -ForegroundColor Green
-    Write-Host "                  Faster, cleaner tabbed file explorer alternatives." -ForegroundColor Gray
-    Write-Host "  [GPU Driver]    NVCleanstall" -ForegroundColor Green
-    Write-Host "                  Install clean NVIDIA drivers without GeForce Experience or telemetry." -ForegroundColor Gray
-    Write-Host "  [Startup]       Autoruns (Sysinternals)" -ForegroundColor Green
-    Write-Host "                  Inspect and disable hidden startup entries, tasks, and services." -ForegroundColor Gray
-    Write-Host "  [Browsers]      Helium (Lowest unbloated) | Floorp / LumaBrowser / Brave / Chrome" -ForegroundColor Green
-    Write-Host "                  Helium for minimal footprint; Floorp/Luma/Brave for DRM streaming." -ForegroundColor Gray
-    Write-Host "  [Image Viewer]  ImageGlass" -ForegroundColor Green
-    Write-Host "                  Lightweight, fast image viewer (light blue icon; replaces Photos app)." -ForegroundColor Gray
-    Write-Host "  [Video Player]  VLC / Daum PotPlayer" -ForegroundColor Green
-    Write-Host "                  Hardware-accelerated, zero-bloat media playback (replaces Media Player)." -ForegroundColor Gray
-    Write-Host ""
-    Write-Host "==========================================================================================" -ForegroundColor DarkCyan
-    Write-Host " Press any key to return to the main menu..." -ForegroundColor Yellow
-    [Console]::ReadKey($true) | Out-Null
+    $swList = @(
+        [PSCustomObject]@{ Cat = "Search";        Name = "Everything";      Url = "https://www.voidtools.com/";                              Desc = "Instant NTFS MFT file search in milliseconds (replaces Windows Search)." },
+        [PSCustomObject]@{ Cat = "Search";        Name = "goz";             Url = "https://github.com/search?q=goz";                         Desc = "Lightweight, fast terminal/file search alternative." },
+        [PSCustomObject]@{ Cat = "Launcher";      Name = "Flow Launcher";   Url = "https://www.flowlauncher.com/";                           Desc = "Fast keyboard app & file launcher with zero background bloat." },
+        [PSCustomObject]@{ Cat = "Launcher";      Name = "Look";            Url = "https://github.com/search?q=look+launcher";               Desc = "Minimalist fast keyboard launcher." },
+        [PSCustomObject]@{ Cat = "File Explorer"; Name = "RustyFiles";      Url = "https://github.com/search?q=RustyFiles";                  Desc = "Fast, lightweight Rust-based file explorer alternative." },
+        [PSCustomObject]@{ Cat = "File Explorer"; Name = "Files";           Url = "https://files.community/";                                Desc = "Modern, tabbed file explorer for Windows." },
+        [PSCustomObject]@{ Cat = "GPU Driver";    Name = "NVCleanstall";    Url = "https://www.techpowerup.com/nvcleanstall/";               Desc = "Install clean NVIDIA drivers without GeForce Experience or telemetry." },
+        [PSCustomObject]@{ Cat = "Startup";       Name = "Autoruns";        Url = "https://learn.microsoft.com/sysinternals/downloads/autoruns"; Desc = "Sysinternals tool to inspect and disable hidden startup entries and services." },
+        [PSCustomObject]@{ Cat = "Browser";       Name = "Helium";          Url = "https://helium.computer/";                                Desc = "Minimal footprint, unbloated browser for maximum speed." },
+        [PSCustomObject]@{ Cat = "Browser";       Name = "Floorp";          Url = "https://floorp.app/";                                     Desc = "Customizable browser with full DRM streaming compatibility." },
+        [PSCustomObject]@{ Cat = "Browser";       Name = "LumaBrowser";     Url = "https://github.com/search?q=LumaBrowser";                 Desc = "Lightweight browser with streaming platform compatibility." },
+        [PSCustomObject]@{ Cat = "Browser";       Name = "Brave";           Url = "https://brave.com/";                                      Desc = "Privacy-focused Chromium browser with built-in adblocking and DRM support." },
+        [PSCustomObject]@{ Cat = "Browser";       Name = "Chrome";          Url = "https://www.google.com/chrome/";                          Desc = "Standard browser for maximum web and streaming compatibility." },
+        [PSCustomObject]@{ Cat = "Image Viewer";  Name = "ImageGlass";      Url = "https://imageglass.org/";                                 Desc = "Lightweight, fast image viewer (replaces Windows Photos app)." },
+        [PSCustomObject]@{ Cat = "Video Player";  Name = "VLC";             Url = "https://www.videolan.org/vlc/";                           Desc = "Open-source, zero-bloat media player for any format." },
+        [PSCustomObject]@{ Cat = "Video Player";  Name = "Daum PotPlayer";  Url = "https://potplayer.daum.net/";                             Desc = "Hardware-accelerated, ultra-smooth video playback." }
+    )
+
+    $swIdx = 0
+    $inMenu = $true
+    while ($inMenu) {
+        Clear-Host
+        Write-Host "==========================================================================================" -ForegroundColor Cyan
+        Write-Host "                 CURATED MINIMAL SOFTWARE RECOMMENDATIONS (TESTED)                        " -ForegroundColor Yellow
+        Write-Host "==========================================================================================" -ForegroundColor Cyan
+        Write-Host " [UP/DOWN] Select Software   |   [ENTER] Open Official Link   |   [Q / ESC] Back" -ForegroundColor Gray
+        Write-Host "------------------------------------------------------------------------------------------" -ForegroundColor DarkCyan
+
+        for ($i = 0; $i -lt $swList.Count; $i++) {
+            $sw = $swList[$i]
+            $isHov = ($i -eq $swIdx)
+            $ptr = if ($isHov) { "[*]" } else { "   " }
+            if ($isHov) {
+                Write-Host "  $ptr " -NoNewline -ForegroundColor Yellow
+                Write-Host ("[{0,-13}] " -f $sw.Cat) -NoNewline -ForegroundColor Cyan
+                Write-Host $sw.Name -ForegroundColor White
+            } else {
+                Write-Host "  $ptr " -NoNewline -ForegroundColor DarkGray
+                Write-Host ("[{0,-13}] " -f $sw.Cat) -NoNewline -ForegroundColor DarkCyan
+                Write-Host $sw.Name -ForegroundColor Gray
+            }
+        }
+
+        $currSw = $swList[$swIdx]
+        Write-Host "---------------------------------------- DETAILS -----------------------------------------" -ForegroundColor DarkCyan
+        Write-Host " >> $($currSw.Name) ($($currSw.Cat))" -ForegroundColor Cyan
+        Write-Host "    $($currSw.Desc)" -ForegroundColor White
+        Write-Host "    Link: $($currSw.Url)" -ForegroundColor DarkGray
+        Write-Host "------------------------------------------------------------------------------------------" -ForegroundColor DarkCyan
+
+        $k = [Console]::ReadKey($true)
+        switch ($k.Key) {
+            "UpArrow"   { $swIdx = if ($swIdx -gt 0) { $swIdx - 1 } else { $swList.Count - 1 } }
+            "DownArrow" { $swIdx = if ($swIdx -lt ($swList.Count - 1)) { $swIdx + 1 } else { 0 } }
+            "Enter"     { Start-Process $currSw.Url }
+            "Q"         { $inMenu = $false }
+            "Escape"    { $inMenu = $false }
+        }
+    }
 }
 
 # Main Input Loop
